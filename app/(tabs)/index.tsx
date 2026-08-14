@@ -1,37 +1,31 @@
 import React, { useState } from 'react';
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Platform
-} from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-// Definimos el tipo de una tarea
 interface Task {
-  id: string;
-  title: string;
+  id: string
+  title: string
+
+
+
 }
 
-export default function TaskListScreen() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [showInput, setShowInput] = useState<boolean>(false);
-  const [newTaskText, setNewTaskText] = useState<string>('');
 
-  // Muestra el TextInput al presionar "Nueva tarea"
-  const handleNewTask = () => {
-    setShowInput(true);
-  };
 
-  // Guarda la tarea nueva al final del listado y oculta el input
-  const handleSaveTask = () => {
-    if (newTaskText.trim() === '') {
-      Alert.alert('Atención', 'Escribe una tarea antes de guardar.');
-      return;
-    }
+export default function TaskListScreen(){
+
+const [tasks, setTasks] = useState<Task[]>([]);
+const [showInput, setShowInput] = useState<boolean>(false);
+const [newTaskText, setNewTaskText] = useState<string>('');
+
+const handleNewTask =() =>{
+
+setShowInput(true)
+
+};
+
+
+ const handleSaveTask = () => {
+    
 
     const newTask: Task = {
       id: Date.now().toString(),
@@ -43,16 +37,17 @@ export default function TaskListScreen() {
     setShowInput(false);
   };
 
-  // Muestra confirmación antes de eliminar
+
+
 const handleDeleteTask = (id: string) => {
   if (Platform.OS === 'web') {
-    // En web usamos el confirm nativo del navegador
+    // 
     const confirmed = window.confirm('¿Está seguro que desea eliminar la tarea?');
     if (confirmed) {
       setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
     }
   } else {
-    // En celular/emulador usamos Alert.alert normal
+    
     Alert.alert(
       'Confirmar',
       '¿Está seguro que desea eliminar la tarea?',
@@ -71,8 +66,51 @@ const handleDeleteTask = (id: string) => {
 };
 
   return (
-    
-  )
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.header}>Lista de tareas</Text>
+
+      
+      {!showInput && (
+        <TouchableOpacity style={styles.newTaskButton} onPress={handleNewTask}>
+          <Text style={styles.buttonText}>Nueva tarea</Text>
+        </TouchableOpacity>
+      )}
+
+      
+      {showInput && (
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="Escribe la tarea..."
+            value={newTaskText}
+            onChangeText={setNewTaskText}
+          />
+          <TouchableOpacity style={styles.saveButton} onPress={handleSaveTask}>
+            <Text style={styles.buttonText}>Guardar</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      
+      <View style={styles.list}>
+        {tasks.length === 0 && (
+          <Text style={styles.emptyText}>No hay tareas todavía</Text>
+        )}
+
+        {tasks.map(task => (
+          <View key={task.id} style={styles.taskItem}>
+            <Text style={styles.taskText}>{task.title}</Text>
+            <TouchableOpacity
+              style={styles.deleteButton}
+              onPress={() => handleDeleteTask(task.id)}
+            >
+              <Text style={styles.deleteButtonText}>Eliminar</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -81,16 +119,14 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingHorizontal: 16,
     paddingBottom: 30,
-    backgroundColor: '#fff',
-  },
-  header: {
+    backgroundColor: '#025565',
+  },header: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
-    textAlign: 'center',
-  },
+    textAlign: 'center',},
   newTaskButton: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#c6b608',
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
